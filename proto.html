@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexTT — Компактное окно, подключения и типы всегда видны</title>
+<style>
+:root {
+  --bg-main:      #F7F8FA;
+  --bg-panel:     #FFFFFF;
+  --bg-header:    #E8EDF2;
+  --bg-cell:      #FFFFFF;
+  --bg-cell-alt:  #FAFBFC;
+  --bg-cell-hl:   #E3F2FD;
+  --bg-hover:     #F0F4F8;
+  --bg-popover:   #FFFFFF;
+
+  --fg-primary:   #1F2328;
+  --fg-secondary: #57606A;
+  --fg-muted:     #8C959F;
+
+  --accent:       #0095C8;
+  --accent-hover: #007AA6;
+  --accent-light: #E3F2FD;
+  --warning:      #FF8E2E;
+  --warning-light:#FFF3E6;
+  --danger:       #CF222E;
+  --danger-light: #FFEBE9;
+  --success:      #2DA44E;
+  --success-light:#E6F4EA;
+
+  --border:       #D0D7DE;
+  --border-light: #E6EAEF;
+
+  --radius:       4px;
+  --radius-sm:    3px;
+
+  --shadow-md:    0 4px 16px rgba(0,0,0,0.14);
+  --shadow-lg:    0 8px 32px rgba(0,0,0,0.18);
+
+  --font:         -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono:    "SF Mono", "Cascadia Code", "Consolas", monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font);
+  background: #DDE3EA;
+  color: var(--fg-primary);
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 16px;
+}
+
+/* ============================================================
+   ОКНО — ~260px (1/3 экрана 768px)
+   ============================================================ */
+.app-window {
+  width: 1366px;
+  height: 260px;
+  background: var(--bg-main);
+  border-radius: 6px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.18), 0 0 0 1px rgba(0,0,0,0.05);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ============================================================
+   ВЕРХНЯЯ ЗОНА: 2 строки (подключения + типы) ~60px
+   ============================================================ */
+.top-zone {
+  flex-shrink: 0;
+  background: var(--bg-panel);
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  z-index: 20;
+}
+
+/* --- Строка 1: Подключения --- */
+.conn-row {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  gap: 4px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.row-label {
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  color: var(--fg-muted);
+  margin-right: 4px;
+  white-space: nowrap;
+}
+
+/* Чип выбора (подключение / тип) */
+.chip {
+  padding: 3px 9px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--fg-secondary);
+  cursor: pointer;
+  transition: all 0.12s;
+  white-space: nowrap;
+  user-select: none;
+}
+.chip:hover { border-color: var(--accent); color: var(--accent); }
+.chip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+.chip.warn {
+  border-color: var(--warning);
+  color: var(--warning);
+}
+.chip.warn.active {
+  background: var(--warning);
+  color: #fff;
+}
+
+/* --- Строка 2: Типы + настройки --- */
+.type-row {
+  height: 30px;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  gap: 4px;
+}
+
+.row-spacer { flex: 1; }
+
+/* Компактная кнопка-настройка (иконка + значение) */
+.setting-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--fg-primary);
+  cursor: pointer;
+  transition: all 0.12s;
+  white-space: nowrap;
+  user-select: none;
+}
+.setting-btn:hover { border-color: var(--accent); background: var(--accent-light); }
+.setting-btn.active {
+  border-color: var(--accent);
+  background: var(--accent-light);
+  color: var(--accent);
+}
+.setting-btn .setting-label {
+  color: var(--fg-muted);
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.2px;
+}
+.setting-btn .setting-value { font-weight: 700; }
+.setting-btn .chevron { width: 8px; height: 8px; opacity: 0.5; }
+
+/* Иконка-кнопка (масштаб) */
+.icon-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--fg-secondary);
+  transition: all 0.12s;
+}
+.icon-btn:hover { background: var(--bg-hover); color: var(--fg-primary); }
+
+.scale-label {
+  font-size: 10px;
+  color: var(--fg-muted);
+  font-family: var(--font-mono);
+  min-width: 30px;
+  text-align: center;
+}
+
+.menu-logo {
+  font-weight: 700;
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 0.5px;
+  padding: 2px 6px;
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius-sm);
+  margin-left: 4px;
+}
+
+/* ============================================================
+   ПОПОВЕРЫ (только для настроек: Δt, кронштейны, проект)
+   ============================================================ */
+.popover {
+  position: absolute;
+  top: 58px;
+  background: var(--bg-popover);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  padding: 8px;
+  min-width: 210px;
+  z-index: 100;
+  display: none;
+}
+.popover.open { display: block; }
+.popover-title {
+  font-size: 9.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  color: var(--fg-muted);
+  margin-bottom: 5px;
+}
+
+.pop-radio {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 11px;
+  transition: background 0.1s;
+}
+.pop-radio:hover { background: var(--bg-hover); }
+.pop-radio.active {
+  background: var(--accent-light);
+  color: var(--accent);
+  font-weight: 600;
+}
+.pop-radio .radio-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  flex-shrink: 0;
+  position: relative;
+  background: var(--bg-panel);
+}
+.pop-radio.active .radio-dot { border-color: var(--accent); }
+.pop-radio.active .radio-dot::after {
+  content: "";
+  position: absolute;
+  inset: 1.5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.pop-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+  font-size: 11px;
+}
+.pop-row:last-child { margin-bottom: 0; }
+.pop-row span { color: var(--fg-secondary); }
+.pop-input {
+  width: 56px;
+  padding: 3px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-align: right;
+  color: var(--fg-primary);
+  background: var(--bg-panel);
+}
+.pop-input:focus { outline: none; border-color: var(--accent); }
+
+.pop-delta {
+  margin-top: 5px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  justify-content: space-between;
+  font-weight: 600;
+  font-size: 11px;
+}
+.pop-delta.ok { background: var(--success-light); color: var(--success); }
+.pop-delta.warn { background: var(--warning-light); color: var(--warning); }
+.pop-delta.bad { background: var(--danger-light); color: var(--danger); }
+
+.gradient-bar {
+  height: 5px;
+  border-radius: 3px;
+  margin-top: 5px;
+  background: linear-gradient(90deg, #4A90D9 0%, #7FB3E0 25%, #F0C674 50%, #E8834A 75%, #CF222E 100%);
+  position: relative;
+}
+.gradient-marker {
+  position: absolute;
+  top: -2px;
+  width: 3px;
+  height: 9px;
+  background: var(--fg-primary);
+  border-radius: 2px;
+  border: 1px solid #fff;
+  transform: translateX(-50%);
+}
+
+/* ============================================================
+   МАТРИЦА
+   ============================================================ */
+.matrix-area {
+  flex: 1;
+  min-height: 0;
+  padding: 3px;
+}
+
+.matrix-wrapper {
+  height: 100%;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+}
+
+.matrix-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 10px;
+  width: 100%;
+  height: 100%;
+  table-layout: fixed;
+}
+
+.matrix-table th {
+  background: var(--bg-header);
+  color: var(--fg-secondary);
+  font-weight: 600;
+  font-size: 9px;
+  padding: 1px 1px;
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border-light);
+  white-space: nowrap;
+  text-align: center;
+  vertical-align: middle;
+  height: 18px;
+}
+
+.matrix-table th:first-child {
+  width: 44px;
+  background: var(--bg-header);
+  border-right: 1px solid var(--border);
+  font-size: 8.5px;
+  line-height: 1.05;
+}
+
+.matrix-table tbody tr:nth-child(even) td { background: var(--bg-cell-alt); }
+.matrix-table tbody tr:nth-child(even) td:first-child { background: var(--bg-header); }
+
+.matrix-table td {
+  padding: 0;
+  border-right: 1px solid var(--border-light);
+  border-bottom: 1px solid var(--border-light);
+  background: var(--bg-cell);
+  text-align: center;
+  height: auto;
+}
+
+.matrix-table td:first-child {
+  background: var(--bg-header);
+  font-weight: 600;
+  color: var(--fg-secondary);
+  font-size: 9.5px;
+  padding: 0 2px;
+  border-right: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.matrix-table tbody tr:hover td { background: var(--bg-hover) !important; }
+.matrix-table tbody tr:hover td:first-child { background: var(--bg-hover) !important; }
+
+.cell-input {
+  width: 100%;
+  height: 100%;
+  min-height: 17px;
+  border: none;
+  background: transparent;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--fg-primary);
+  padding: 0;
+  transition: background 0.1s, box-shadow 0.1s;
+}
+.cell-input:focus {
+  outline: none;
+  background: var(--bg-cell-hl);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.cell-input::placeholder { color: var(--fg-muted); opacity: 0.35; }
+.cell-input.filled {
+  font-weight: 700;
+  color: var(--accent);
+}
+.cell-input.invalid {
+  box-shadow: inset 0 0 0 1.5px var(--danger);
+  background: var(--danger-light);
+}
+
+/* ============================================================
+   НИЖНЯЯ ПАНЕЛЬ — 30px
+   ============================================================ */
+.status-bar {
+  height: 30px;
+  background: var(--bg-panel);
+  border-top: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  padding: 0 6px;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.btn {
+  padding: 3px 9px;
+  border-radius: var(--radius-sm);
+  font-size: 10.5px;
+  font-weight: 600;
+  font-family: var(--font);
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.12s;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.btn-primary:hover { background: var(--accent-hover); }
+
+.btn-secondary {
+  background: var(--bg-panel);
+  color: var(--fg-primary);
+  border-color: var(--border);
+}
+.btn-secondary:hover { background: var(--bg-hover); }
+
+.btn-danger-outline {
+  background: transparent;
+  color: var(--danger);
+  border-color: var(--danger-light);
+}
+.btn-danger-outline:hover {
+  background: var(--danger-light);
+  border-color: var(--danger);
+}
+
+.status-info {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 10.5px;
+  color: var(--fg-secondary);
+}
+
+.status-item {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 8px;
+  background: var(--bg-cell-alt);
+}
+.status-item .dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--success);
+}
+.status-item .dot.warn { background: var(--warning); }
+.status-item .val {
+  font-weight: 700;
+  color: var(--fg-primary);
+  font-family: var(--font-mono);
+}
+
+.fit-badge {
+  position: absolute;
+  bottom: 36px;
+  right: 8px;
+  background: var(--success);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 8px;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  opacity: 0.85;
+}
+
+/* Аннотации */
+.annotations-toggle {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 200;
+  padding: 4px 9px;
+  background: var(--fg-primary);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.annotations-toggle:hover { background: #000; }
+
+.annotation {
+  position: absolute;
+  background: var(--warning);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 8px;
+  z-index: 50;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+  pointer-events: none;
+  white-space: nowrap;
+}
+body.hide-annotations .annotation { display: none; }
+</style>
+</head>
+<body>
+
+<button class="annotations-toggle" onclick="document.body.classList.toggle('hide-annotations')">
+  👁 Подписи
+</button>
+
+<div class="app-window">
+
+  <!-- ==================== ВЕРХНЯЯ ЗОНА: 2 строки ==================== -->
+  <div class="top-zone">
+
+    <!-- --- Строка 1: Подключения (всегда видны) --- -->
+    <div class="conn-row">
+      <span class="row-label">Подключение</span>
+      <div class="chip active" onclick="selectChip(this, 'conn', 'VK-правое')">VK-правое</div>
+      <div class="chip" onclick="selectChip(this, 'conn', 'VK-левое')">VK-левое</div>
+      <div class="chip" onclick="selectChip(this, 'conn', 'K-боковое')">K-боковое</div>
+      <div class="chip" onclick="selectChip(this, 'conn', 'HV-правое')">HV-правое</div>
+      <div class="chip" onclick="selectChip(this, 'conn', 'HV-левое')">HV-левое</div>
+      <div class="chip" onclick="selectChip(this, 'conn', 'H-боковое')">H-боковое</div>
+    </div>
+
+    <!-- --- Строка 2: Типы (всегда видны) + настройки --- -->
+    <div class="type-row">
+      <span class="row-label">Тип</span>
+      <div class="chip active" onclick="selectChip(this, 'type', '10')">10</div>
+      <div class="chip" onclick="selectChip(this, 'type', '11')">11</div>
+      <div class="chip" onclick="selectChip(this, 'type', '20')">20</div>
+      <div class="chip" onclick="selectChip(this, 'type', '21')">21</div>
+      <div class="chip" onclick="selectChip(this, 'type', '22')">22</div>
+      <div class="chip" onclick="selectChip(this, 'type', '33')">33</div>
+
+      <div class="row-spacer"></div>
+
+      <!-- Настройки в поповерах -->
+      <div class="setting-btn" id="btnTemp" onclick="togglePopover('popTemp', event)">
+        <span class="setting-label">Δt</span>
+        <span class="setting-value" id="tempValue">95/85/20</span>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+
+      <div class="setting-btn" id="btnBracket" onclick="togglePopover('popBracket', event)">
+        <span class="setting-label">Кроншт.</span>
+        <span class="setting-value" id="bracketValue">Наст. · 0%/0%</span>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+
+      <div class="setting-btn" id="btnProject" onclick="togglePopover('popProject', event)">
+        <span class="setting-label">Проект</span>
+        <span class="setting-value" id="projectValue">ЖК «Северный»</span>
+        <svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+
+      <button class="icon-btn" title="Уменьшить шрифт" onclick="changeScale(-1)">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/>
+        </svg>
+      </button>
+      <span class="scale-label" id="scaleLabel">100%</span>
+      <button class="icon-btn" title="Увеличить шрифт" onclick="changeScale(1)">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>
+        </svg>
+      </button>
+
+      <div class="menu-logo">PBO</div>
+    </div>
+
+    <!-- ============ ПОПОВЕРЫ НАСТРОЕК ============ -->
+
+    <!-- Δt -->
+    <div class="popover" id="popTemp" style="right: 260px;">
+      <div class="popover-title">Температурный график</div>
+      <div class="pop-row"><span>Подача</span><input class="pop-input" value="95" id="tSupply" oninput="updateDelta()"></div>
+      <div class="pop-row"><span>Обратка</span><input class="pop-input" value="85" id="tReturn" oninput="updateDelta()"></div>
+      <div class="pop-row"><span>Помещение</span><input class="pop-input" value="20" id="tRoom" oninput="updateDelta()"></div>
+      <div class="gradient-bar"><div class="gradient-marker" id="gradMarker" style="left:70%;"></div></div>
+      <div class="pop-delta ok" id="popDelta"><span>Δt</span><span id="popDeltaVal">70°C</span></div>
+    </div>
+
+    <!-- Кронштейны и скидки -->
+    <div class="popover" id="popBracket" style="right: 150px;">
+      <div class="popover-title">Кронштейны</div>
+      <div class="pop-radio active" onclick="selectPopRadio(this, 'bracket', 'Настенные')"><span class="radio-dot"></span> Настенные</div>
+      <div class="pop-radio" onclick="selectPopRadio(this, 'bracket', 'Напольные')"><span class="radio-dot"></span> Напольные</div>
+      <div class="pop-radio" onclick="selectPopRadio(this, 'bracket', 'Без')"><span class="radio-dot"></span> Без кронштейнов</div>
+      <div style="height:1px;background:var(--border-light);margin:5px 0;"></div>
+      <div class="popover-title">Скидки</div>
+      <div class="pop-row"><span>Радиаторы</span><input class="pop-input" value="0" id="discRad" oninput="updateTotals()"></div>
+      <div class="pop-row"><span>Кронштейны</span><input class="pop-input" value="0" id="discBr" oninput="updateTotals()"></div>
+    </div>
+
+    <!-- Проект -->
+    <div class="popover" id="popProject" style="right: 40px;">
+      <div class="popover-title">Проект</div>
+      <input class="pop-input" style="width:220px;text-align:left;" id="projInput"
+             value="ЖК «Северный»" oninput="document.getElementById('projectValue').textContent = this.value || '—'">
+    </div>
+
+  </div>
+
+  <!-- ==================== МАТРИЦА ==================== -->
+  <div class="matrix-area">
+    <div class="matrix-wrapper">
+      <table class="matrix-table" id="matrixTable">
+        <thead id="matrixHead"></thead>
+        <tbody id="matrixBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="fit-badge">
+    <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+    Вся матрица видна
+  </div>
+
+  <!-- ==================== СТАТУС-БАР ==================== -->
+  <div class="status-bar">
+    <button class="btn btn-secondary">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      Предпросмотр
+    </button>
+
+    <button class="btn btn-primary">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Создать спецификацию
+    </button>
+
+    <div class="status-info">
+      <div class="status-item"><span class="dot"></span>Позиций: <span class="val" id="statPos">0</span></div>
+      <div class="status-item"><span class="dot"></span>Шт.: <span class="val" id="statQty">0</span></div>
+      <div class="status-item"><span class="dot warn"></span>Δt: <span class="val" id="statDelta">70°C</span></div>
+      <div class="status-item" style="background:linear-gradient(135deg,#0095C8,#007AA6);color:#fff;">Итого: <span class="val" style="color:#fff;" id="statTotal">0 ₽</span></div>
+    </div>
+
+    <button class="btn btn-danger-outline">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+      Сброс
+    </button>
+  </div>
+
+  <!-- ==================== АННОТАЦИИ ==================== -->
+  <div class="annotation" style="top: 34px; left: 12px;">① Подключения — 6 чипов, всегда видны</div>
+  <div class="annotation" style="top: 66px; left: 12px;">② Типы — 6 чипов, всегда видны</div>
+  <div class="annotation" style="top: 66px; right: 12px;">③ Настройки — в поповерах</div>
+  <div class="annotation" style="top: 50%; left: 50%; transform: translate(-50%,-50%);">Матрица 5×27 — 165px</div>
+  <div class="annotation" style="bottom: 34px; left: 12px;">④ Статус-бар — 30px</div>
+
+</div>
+
+<script>
+/* ============================================================
+   МАТРИЦА 5×27
+   ============================================================ */
+const heights = [300, 400, 500, 600, 900];
+const lengths = [];
+for (let l = 400; l <= 3000; l += 100) lengths.push(l);
+
+const demoData = {
+  "300-400": 2, "300-500": 3, "300-600": 1, "300-800": 2,
+  "400-400": 4, "400-500": 5, "400-600": 2, "400-800": 1, "400-1000": 3,
+  "500-500": 6, "500-600": 3, "500-700": 2, "500-900": 1, "500-1200": 2,
+  "600-600": 2, "600-800": 1, "600-1000": 4,
+  "900-500": 1, "900-1000": 2, "900-1500": 1,
+};
+
+function buildMatrix() {
+  const head = document.getElementById('matrixHead');
+  const body = document.getElementById('matrixBody');
+
+  let headHtml = '<tr><th>Выс.\\Дл.</th>';
+  lengths.forEach(l => headHtml += `<th>${l}</th>`);
+  headHtml += '</tr>';
+  head.innerHTML = headHtml;
+
+  let bodyHtml = '';
+  heights.forEach(h => {
+    bodyHtml += '<tr>';
+    bodyHtml += `<td>${h}</td>`;
+    lengths.forEach(l => {
+      const key = `${h}-${l}`;
+      const val = demoData[key] || '';
+      bodyHtml += `<td><input class="cell-input ${val ? 'filled' : ''}" data-key="${key}" value="${val}" placeholder="·" oninput="onCellInput(this)"></td>`;
+    });
+    bodyHtml += '</tr>';
+  });
+  body.innerHTML = bodyHtml;
+
+  updateStatus();
+  updateTotals();
+}
+
+/* ============================================================
+   ВЫБОР ПОДКЛЮЧЕНИЯ / ТИПА
+   ============================================================ */
+function selectChip(el, kind, value) {
+  // Снимаем active только с чипов этого вида
+  const row = kind === 'conn' ? el.closest('.conn-row') : el.closest('.type-row');
+  row.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+
+  if (kind === 'type') {
+    // Подсветка особых типов (22/33 для VK-правое — добавляется высота 200)
+    const conn = document.querySelector('.conn-row .chip.active').textContent.trim();
+    if (conn === 'VK-правое' && (value === '22' || value === '33')) {
+      el.classList.add('warn');
+    }
+  }
+}
+
+/* ============================================================
+   ПОПОВЕРЫ
+   ============================================================ */
+function togglePopover(id, event) {
+  event.stopPropagation();
+  const target = document.getElementById(id);
+  const wasOpen = target.classList.contains('open');
+  document.querySelectorAll('.popover').forEach(p => p.classList.remove('open'));
+  document.querySelectorAll('.setting-btn').forEach(p => p.classList.remove('active'));
+  if (!wasOpen) {
+    target.classList.add('open');
+    event.currentTarget.classList.add('active');
+  }
+}
+
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.popover') && !e.target.closest('.setting-btn')) {
+    document.querySelectorAll('.popover').forEach(p => p.classList.remove('open'));
+    document.querySelectorAll('.setting-btn').forEach(p => p.classList.remove('active'));
+  }
+});
+
+function selectPopRadio(el, kind, value) {
+  el.parentElement.querySelectorAll('.pop-radio').forEach(i => i.classList.remove('active'));
+  el.classList.add('active');
+  if (kind === 'bracket') updateBracketValue();
+}
+
+function updateBracketValue() {
+  const active = document.querySelector('#popBracket .pop-radio.active');
+  const name = active ? active.textContent.trim() : 'Настенные';
+  const dr = document.getElementById('discRad').value || '0';
+  const db = document.getElementById('discBr').value || '0';
+  document.getElementById('bracketValue').textContent = `${name} · ${dr}%/${db}%`;
+}
+
+/* ============================================================
+   ЯЧЕЙКИ И СТАТУС
+   ============================================================ */
+function onCellInput(el) {
+  const v = el.value.trim();
+  const num = parseInt(v);
+  el.classList.toggle('filled', v !== '' && !isNaN(num) && num > 0);
+  el.classList.toggle('invalid', v !== '' && (isNaN(num) || num < 0));
+  updateStatus();
+  updateTotals();
+}
+
+function getCellData() {
+  let positions = 0, qty = 0;
+  document.querySelectorAll('.cell-input').forEach(inp => {
+    const v = parseInt(inp.value);
+    if (v > 0) { positions++; qty += v; }
+  });
+  return { positions, qty };
+}
+
+function updateStatus() {
+  const { positions, qty } = getCellData();
+  document.getElementById('statPos').textContent = positions;
+  document.getElementById('statQty').textContent = qty;
+}
+
+const PRICE_RAD = 8500;
+const PRICE_BR = 1200;
+
+function updateTotals() {
+  const { qty } = getCellData();
+  const dr = parseFloat(document.getElementById('discRad').value) || 0;
+  const db = parseFloat(document.getElementById('discBr').value) || 0;
+  const total = qty * PRICE_RAD * (1 - dr / 100) + qty * PRICE_BR * (1 - db / 100);
+  document.getElementById('statTotal').textContent = total.toLocaleString('ru-RU') + ' ₽';
+  updateBracketValue();
+}
+
+/* ============================================================
+   ТЕМПЕРАТУРНЫЙ ГРАФИК
+   ============================================================ */
+function updateDelta() {
+  const s = parseFloat(document.getElementById('tSupply').value) || 0;
+  const r = parseFloat(document.getElementById('tReturn').value) || 0;
+  const room = parseFloat(document.getElementById('tRoom').value) || 0;
+  const dt = ((s + r) / 2) - room;
+
+  const popDelta = document.getElementById('popDelta');
+  document.getElementById('popDeltaVal').textContent = dt.toFixed(0) + '°C';
+  document.getElementById('statDelta').textContent = dt.toFixed(0) + '°C';
+
+  popDelta.className = 'pop-delta';
+  if (dt > 0 && Math.abs(dt - 70) < 0.5) popDelta.classList.add('ok');
+  else if (dt > 0) popDelta.classList.add('warn');
+  else popDelta.classList.add('bad');
+
+  document.getElementById('tempValue').textContent = `${s}/${r}/${room}`;
+  document.getElementById('gradMarker').style.left = Math.max(0, Math.min(100, dt)) + '%';
+}
+
+/* ============================================================
+   МАСШТАБ (демо)
+   ============================================================ */
+let scale = 100;
+function changeScale(delta) {
+  scale = Math.max(80, Math.min(140, scale + delta * 5));
+  document.getElementById('scaleLabel').textContent = scale + '%';
+  document.documentElement.style.fontSize = (scale / 100 * 11) + 'px';
+}
+
+/* ============================================================
+   ИНИЦИАЛИЗАЦИЯ
+   ============================================================ */
+buildMatrix();
+updateDelta();
+updateTotals();
+updateBracketValue();
+</script>
+
+</body>
+</html>

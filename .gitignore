@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.egg-info/
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+
+# PyInstaller
+build/
+dist/
+*.spec
+
+# Логи и временные
+*.log
+~$*
+*.tmp
+
+# ОС
+.DS_Store
+Thumbs.db
+
+# Пользовательские настройки
+settings.json
+
+# Отладочные скрипты (по желанию — если не хотите их в репо)
+test.py
+test_*.py
+inspect_xlsx.py
+tabl.pdf
+
+# Скачанные страницы (если не часть проекта)
+Avonflow S-2K*.html

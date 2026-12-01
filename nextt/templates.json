@@ -1,0 +1,101 @@
+{
+  "версия": "1.0",
+  "шаблоны": [
+    {
+      "id": "template_001",
+      "name": "RT-H-10-300-600...",
+      "original_example": "RT-H-10-300-600",
+      "mask": "RT-H-{type}-{height}-{length}",
+      "connection": "H-боковое",
+      "type_transform": {},
+      "height_transform": "direct",
+      "length_transform": "direct",
+      "priority": 95,
+      "created_at": "2026-11-16T08:29:28.845666"
+    },
+    {
+      "id": "template_002",
+      "name": "RT-H-10-3000-1500...",
+      "original_example": "RT-H-10-3000-1500",
+      "mask": "RT-H-{type}-{height}-{length}",
+      "connection": "H-боковое",
+      "type_transform": {},
+      "height_transform": "code / 10",
+      "length_transform": "direct",
+      "priority": 95,
+      "created_at": "2026-11-16T08:29:28.845678"
+    },
+    {
+      "id": "template_003",
+      "name": "СТАЛЬНОЙ ПАНЕЛЬНЫЙ Р...",
+      "original_example": "Стальной панельный радиатор METEOR/LaggarTT Classic VK-Profil 20/400/1100 la в комплекте с креплением, термостат. клапаном и воздухоотводчиком 1,056 кВт",
+      "mask": "Стальной панельный радиатор METEOR/LaggarTT Classic VK-Profil {type}/{height}/{length} la в комплекте с креплением, термостат. клапаном и воздухоотводчиком 1,056 кВт",
+      "connection": "HV-правое",
+      "type_transform": {},
+      "height_transform": "direct",
+      "length_transform": "direct",
+      "priority": 95,
+      "created_at": "2026-11-16T08:29:28.845682"
+    },
+    {
+      "id": "template_004",
+      "name": "СТАЛЬНОЙ ПАНЕЛЬНЫЙ Р...",
+      "original_example": "Стальной панельный радиатор METEOR/LaggarTT Classic VK-Profil 20/400/1100 ra в комплекте с креплением, термостат. клапаном и воздухоотводчиком 1,056 кВт",
+      "mask": "Стальной панельный радиатор METEOR/LaggarTT Classic VK-Profil {type}/{height}/{length} ra в комплекте с креплением, термостат. клапаном и воздухоотводчиком 1,056 кВт",
+      "connection": "HV-правое",
+      "type_transform": {},
+      "height_transform": "direct",
+      "length_transform": "direct",
+      "priority": 95,
+      "created_at": "2026-11-16T08:29:28.845685"
+    },
+    {
+      "id": "template_005",
+      "name": "СТАЛЬНОЙ ПАНЕЛЬНЫЙ Р...",
+      "original_example": "Стальной панельный радиатор METEOR/LaggarTT Classic VK-Profil 30/400/2000 la в комплекте с креплением, термостат. клапаном и воздухоотводчиком 2,686 кВт",
+      "mask": "Стальной панельный радиатор METEOR/LaggarTT Classic VK-Profil {type}/{height}/{length} la в комплекте с креплением, термостат. клапаном и воздухоотводчиком 2,686 кВт",
+      "connection": "HV-левое",
+      "type_transform": {},
+      "height_transform": "direct",
+      "length_transform": "direct",
+      "priority": 95,
+      "created_at": "2026-11-16T08:29:28.845689"
+    },
+    {
+      "id": "template_006",
+      "name": "РАДИАТОР СТАЛЬНОЙ ПА...",
+      "original_example": "Радиатор стальной панельный в комплекте с монтажными кронштейнами, тип 30 H=500 мм, L=1300 мм  VK-Profil 30/500/1300 METEOR",
+      "mask": "Радиатор стальной панельный в комплекте с монтажными кронштейнами, тип {type} H={height} мм, L={length} мм  VK-Profil 30/500/1300 METEOR",
+      "connection": "VK-правое",
+      "type_transform": {},
+      "height_transform": "direct",
+      "length_transform": "direct",
+      "priority": 95,
+      "created_at": "2026-11-16T08:29:28.845692"
+    },
+    {
+      "id": "template_007",
+      "name": "CV11-50-0,7...",
+      "original_example": "CV11-50-0,7",
+      "mask": "CV{type}-{height}-{length}",
+      "connection": "VK-правое",
+      "type_transform": {},
+      "height_transform": "code * 10",
+      "length_transform": "parse_decimal",
+      "priority": 95,
+      "created_at": "2026-11-16T08:29:28.845695"
+    },
+    {
+      "id": "template_008",
+      "name": "C11-50-0,4...",
+      "original_example": "C11-50-0,4",
+      "mask": "C{type}-{height}-{length}",
+      "connection": "K-боковое",
+      "type_transform": {},
+      "height_transform": "code * 10",
+      "length_transform": "parse_decimal",
+      "priority": 95,
+      "created_at": "2026-11-16T08:29:28.848781"
+    }
+  ]
+}
